@@ -75,7 +75,7 @@ const VisualSelect = ({ctx}: VisualSelectProps): JSX.Element => {
 				scrollContainer.current.scrollLeft = itemLeft;
 			}
 		}
-	}, [selectedField.current, scrollContainer.current]);
+	}, []);
 
 	return (
 		<Canvas ctx={ctx}>
