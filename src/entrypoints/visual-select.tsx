@@ -69,13 +69,13 @@ const VisualSelect = ({ctx}: VisualSelectProps): JSX.Element => {
 	// Scroll the selected item into view horizontally
 	// But use scrollLeft so we don't hijack vertical scroll
 	useEffect(() => {
-		if (presentation.type === 'carousel') {
+		if (presentation.type === 'carousel' && currentValue !== '') {
 			if (scrollContainer.current && selectedField.current) {
 				const itemLeft = selectedField.current.getBoundingClientRect().left;
 				scrollContainer.current.scrollLeft = itemLeft;
 			}
 		}
-	}, []);
+	}, [currentValue]);
 
 	return (
 		<Canvas ctx={ctx}>
