@@ -19,8 +19,11 @@ const defaults: CSSProperties = {
 	width: '250px',
 };
 
+
+
 const VisualSelect = ({ctx}: VisualSelectProps): JSX.Element => {
 	const selectedField = useRef<HTMLInputElement>(null);
+	const scrollContainer = useRef<HTMLDivElement>(null);
 
 	const [options, presentation] = useMemo(() => {
 		let allPresets: Record<string, Option[]> = {};
@@ -63,16 +66,16 @@ const VisualSelect = ({ctx}: VisualSelectProps): JSX.Element => {
 			: {};
 	}, [presentation]);
 
+	// Scroll the selected item into view horizontally
+	// But use scrollLeft so we don't hijack vertical scroll
 	useEffect(() => {
 		if (presentation.type === 'carousel') {
-			if (selectedField.current) {
-				selectedField.current.scrollIntoView({
-					block: 'nearest',
-					inline: 'center',
-				});
+			if (scrollContainer.current && selectedField.current) {
+				const itemLeft = selectedField.current.getBoundingClientRect().left;
+				scrollContainer.current.scrollLeft = itemLeft;
 			}
 		}
-	}, [selectedField]);
+	}, [selectedField.current, scrollContainer.current]);
 
 	return (
 		<Canvas ctx={ctx}>
@@ -87,7 +90,7 @@ const VisualSelect = ({ctx}: VisualSelectProps): JSX.Element => {
 			{options.length === EMPTY_LENGTH && (
 				<div className={s['notice']}>{lang(EN_NO_OPTIONS)}</div>
 			)}
-			<div className={presentation.type === 'carousel' ? s['carousel-scroll-container'] : ''}>
+			<div ref={scrollContainer} className={presentation.type === 'carousel' ? s['carousel-scroll-container'] : ''}>
 				<fieldset style={customStyle} id={ctx.field.id} className={s['fieldset']}>
 					{options.map((option) => (
 						<label key={option.name} className={s['label']} htmlFor={`${option.name}_${ctx.field.id}`}>
