@@ -8,6 +8,7 @@ import type {Result} from '../lib/types';
 import s from '../lib/styles.module.css';
 import config from '../config';
 import {JSON_INDENT_SIZE} from '../constants';
+import {formatForEditor, serializeParameterJson} from '../utils/parameter-storage';
 import lang, {
 	EN_CHANGELOG, EN_DOCUMENTATION, EN_GET_STARTED,
 	EN_ISSUES_FEATURES, EN_SAVE_SETTINGS, EN_SETTINGS_UPDATED,
@@ -26,11 +27,21 @@ type State = {
 	valid: boolean;
 };
 
+const DEFAULT_PRESETS_JSON = JSON.stringify({}, null, JSON_INDENT_SIZE);
+
+const createInitialParameters = (ctx: RenderConfigScreenCtx): Parameters => {
+	const pluginParameters = ctx.plugin.attributes.parameters as Record<string, unknown>;
+
+	return {
+		presets: formatForEditor(pluginParameters.presets, DEFAULT_PRESETS_JSON),
+	};
+};
+
 const formatParameters = (parameters: Parameters): Parameters => {
 	const rawJson = parameters.presets;
 
 	return {
-		presets: JSON.stringify(JSON.parse(rawJson), null, JSON_INDENT_SIZE),
+		presets: serializeParameterJson(rawJson),
 	};
 };
 
@@ -42,7 +53,7 @@ const gettingStartedLinks = [
 
 const GlobalConfigScreen = ({ctx}: GlobalConfigScreenProps): JSX.Element => {
 	const [state, setState] = useState<State>({
-		parameters: ctx.plugin.attributes.parameters as Parameters,
+		parameters: createInitialParameters(ctx),
 		valid: false,
 	});
 
