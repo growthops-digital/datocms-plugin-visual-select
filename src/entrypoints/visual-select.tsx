@@ -6,6 +6,7 @@ import get from 'lodash-es/get';
 import type {Collection, Option} from '../lib/types';
 import s from '../lib/styles.module.css';
 import {EMPTY_LENGTH} from '../constants';
+import {parseParameterJson} from '../utils/parameter-storage';
 import lang, {EN_NO_VALUE_MATCH, EN_PLEASE_SELECT_OPTION, EN_NO_OPTIONS} from '../lang';
 import Visualizer from '../components/visualizers/visualizer';
 
@@ -23,13 +24,17 @@ const VisualSelect = ({ctx}: VisualSelectProps): JSX.Element => {
 	const selectedField = useRef<HTMLInputElement>(null);
 
 	const [options, presentation] = useMemo(() => {
-		let allPresets: Record<string, Option[]> = {};
-
-		if (ctx.plugin.attributes.parameters.presets !== undefined) {
-			allPresets = JSON.parse(ctx.plugin.attributes.parameters.presets as string) as Record<string, Option[]>;
-		}
-
-		const collection = JSON.parse(ctx.parameters.collection as string) as Collection;
+		const allPresets = parseParameterJson<Record<string, Option[]>>(
+			ctx.plugin.attributes.parameters.presets,
+			{},
+		);
+		const collection = parseParameterJson<Collection>(
+			ctx.parameters.collection,
+			{
+				extends: [],
+				options: [],
+			},
+		);
 		const presetOptions = (collection.extends ?? []).flatMap((key) => allPresets[key]);
 
 		return [[...presetOptions, ...collection.options ?? []], collection.presentation ?? {}];
